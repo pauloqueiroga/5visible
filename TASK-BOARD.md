@@ -35,13 +35,14 @@ This board covers the **website and the online game** (the `gh-pages` line): `in
 - UI: mode picker on the game page (2-player hotseat / vs CPU), pick your color, CPU move delay and animation so moves are readable
 - Reuse the state ideas already documented on `main`: `docs/hashcodes.md` (whole board in one 8-byte int, good for transposition tables) and `docs/mechanics.md`
 
-### Online 2-player (sketch, design before building)
+### Online 2-player
 
-- Decide the hosting question first, explicitly: GitHub Pages is static, so there is no server on the current host. Any real-time option means a new dependency and a new deploy target
-- Phase 1 (no backend): async "play by link". Encode board state in the URL fragment using the `docs/hashcodes.md` scheme, each player sends a link back. Works today, costs nothing, and forces the state serialization every later option needs anyway
-- Phase 2 (no backend): WebRTC peer-to-peer with a manual offer/answer code exchange, for two people already in contact
-- Phase 3 (backend): implement `api-doc/5visible-api.yml`. The spec already defines `GET /games` and `PATCH /games` over a `board-view` that hides what a player shouldn't see, and `main`'s `golang/board.go` is a working engine. Needs a host, matchmaking/lobby and reconnect handling
-- Cross-cutting: nickname entry, share/invite flow, spectator-proof state (never send buried chips to the client), rematch
+Designed in `docs/online/play-a-friend.md` (a `main` document): the hosting question, all three phases and the full design of phase 1.
+
+- Hosting: proposed to keep phase 1 on GitHub Pages and to put phase 3 on Cloudflare Workers and Durable Objects, which can run `js/rules.js` unchanged. The owner's call; phase 1 doesn't wait for it
+- Phase 2 (WebRTC with a manual offer/answer exchange): recommended to drop. The codes are kilobytes long, both players must be on the page at once, and phones behind carrier-grade NAT can't connect without a relay server. Move to Won't Do once agreed
+- Phase 3 (backend): `api-doc/5visible-api.yml` needs rework first. It has no game id or seats, rebuilds the board from hashcodes the client sends, and those stack hashcodes spell out buried chips. `main`'s `golang/board.go` also plays older rules than `js/rules.js`. Needs a host, a join code, seat tokens and a WebSocket per game
+- Cross-cutting, for phase 3: optional nicknames, invite by link, code and QR, a view per seat (spectators and reconnects never get buried chips), rematch in the same game
 
 ### Polish
 
@@ -90,7 +91,7 @@ All of these gate approval.
 
 ## In Progress
 
-(empty)
+- Online 2-player, phase 1: play a friend by link, no backend (`docs/online/play-a-friend.md`)
 
 ---
 
