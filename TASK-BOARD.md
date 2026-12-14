@@ -2,9 +2,12 @@
 
 A lightweight Kanban-style board, version-controlled alongside the code.
 
-This board covers the **website and the online game** (the `gh-pages` line): `index.html`,
-`online/index.html` and `online/js/tikitala-stage.js`. Engine and design work lives on `main`'s own
-`TASK-BOARD.md`. The two boards are independent and are not synced.
+This board covers the **website and the online game** (the `gh-pages` line): `index.html`, `privacy.html`,
+`terms.html` and everything under `online/` (`index.html`, `css/`, and the ES modules in `js/`: `app.js`,
+`rules.js`, `computer.js`, `board.js`, `chip.js`, `lessons.js`, `i18n.js` and `strings/`, plus the
+service worker `sw.js`, whose file list must follow any file the game adds or drops). Engine work and
+the online game's design guide (`docs/online/`) live on `main`, with its own `TASK-BOARD.md`. The two boards
+are independent and are not synced.
 
 ## Stages
 
@@ -21,24 +24,17 @@ This board covers the **website and the online game** (the `gh-pages` line): `in
 
 ### Installable / PWA
 
-- `manifest.webmanifest` with name, `display: standalone`, theme/background color, and 192/512 + maskable icons derived from `images/tikitala-logo-001.png`
-- Service worker caching the static asset set (`online/index.html`, `js/stage.web.min.js`, `js/tikitala-stage.js`, both sprite sheets) for offline play. The game is already 100% client-side, so offline needs no logic changes
-- `apple-touch-icon` and iOS standalone meta tags
-- Custom install prompt (`beforeinstallprompt`) shown after a completed game, not on load
+- Custom install prompt (`beforeinstallprompt`) shown on the game-over screen, not on load. The manifest
+  and icons it needs are already in place
 
-### CPU opponent (sketch, design before building)
+### Computer opponent follow-ups
 
-- Extract the `Game` function out of `js/tikitala-stage.js` into its own file so it can be driven headlessly. It's already renderer-agnostic via the `ui` callbacks, so this is a file split, not a rewrite
-- Add `legalMoves()` to enumerate `(from, to)` pairs using the existing `canGive`/`canTake`
-- Model hidden information honestly: an engine reading `stack.chips[]` directly sees under the top chip, which a human can't. The CPU needs its own memory of what it has seen, so difficulty becomes *how much it remembers*, not how much it cheats. This is the core design decision
-- Three levels: Easy (random legal move), Medium (greedy: maximize own chips showing, respect the blocked stack), Hard (shallow search plus decaying memory of buried chips)
-- UI: mode picker on the game page (2-player hotseat / vs CPU), pick your color, CPU move delay and animation so moves are readable
-- Reuse the state ideas already documented on `main`: `docs/hashcodes.md` (whole board in one 8-byte int, good for transposition tables) and `docs/mechanics.md`
+- Let the player choose to go second (play as 1). Today you always play 0 and move first
 
 ### Online 2-player (sketch, design before building)
 
 - Decide the hosting question first, explicitly: GitHub Pages is static, so there is no server on the current host. Any real-time option means a new dependency and a new deploy target
-- Phase 1 (no backend): async "play by link". Encode board state in the URL fragment using the `docs/hashcodes.md` scheme, each player sends a link back. Works today, costs nothing, and forces the state serialization every later option needs anyway
+- Phase 1 (no backend): async "play by link". `rules.js` already keeps the whole game as plain JSON (it is what gets saved to `localStorage`), so serialization is mostly solved; `main`'s `docs/hashcodes.md` packs it smaller. The open problem is hidden information: a link carrying the full state carries every buried chip, so anyone who decodes it can peek. Decide whether that is acceptable for a friendly game or needs a mitigation
 - Phase 2 (no backend): WebRTC peer-to-peer with a manual offer/answer code exchange, for two people already in contact
 - Phase 3 (backend): implement `api-doc/5visible-api.yml`. The spec already defines `GET /games` and `PATCH /games` over a `board-view` that hides what a player shouldn't see, and `main`'s `golang/board.go` is a working engine. Needs a host, matchmaking/lobby and reconnect handling
 - Cross-cutting: nickname entry, share/invite flow, spectator-proof state (never send buried chips to the client), rematch
@@ -46,45 +42,28 @@ This board covers the **website and the online game** (the `gh-pages` line): `in
 ### Polish
 
 - Sound effects with a mute toggle (pick, place, win), off by default
-- Undo for hotseat play (single level, before the next pick)
-- Keyboard and screen-reader access. The board is canvas-only today, so a parallel DOM representation with ARIA is the only real path
-- Save an in-progress game to `localStorage` and offer to resume (the tutorial already uses `localStorage` for `tikitala-tutorial-seen`, so the pattern exists)
-- Move history / replay
-- Dark mode via `prefers-color-scheme`
-- Clean up implicit globals in `js/tikitala-stage.js`: `count0`/`count1` in `checkState()` and the `stackX`/`stackY` arrays all leak onto `window`
+- Move history / replay. The game-over reveal already flips every stack open; a replay would step through how they got that way
+- Dark variant of the lime screens (home, levels, game over) via `prefers-color-scheme`. The game table itself is already dark
+- More languages. The string tables and `main`'s `docs/online/translation.md` make this a translation job, not a code change
+- Localize `privacy.html` and `terms.html`. The game links to them from both languages, but they are English only
 
 ---
 
 ## To Do
 
-### Page fundamentals
-
-- Remove `user-scalable=no, maximum-scale=1.0` from `online/index.html`'s viewport. It blocks pinch-zoom and fails WCAG 1.4.4
-- Fix heading hierarchy on `index.html`. It uses `<h1>` five times as a style, not as structure
-
-### SEO
-
-- Write real indexable rules text. The rules on `index.html` are image cards whose alt text is mostly the placeholder `"initial setup"`, and there is no crawlable prose version of the rules
-- Give `online/index.html` its own `<h1>` and a short intro paragraph above the canvas. The page currently offers a crawler zero text
-
 ### AdSense readiness
 
 All of these gate approval.
 
-- Add an About/contact page or section. AdSense reviews reject thin, contactless sites
-- Add a consent solution for EEA/UK traffic (Google's CMP requirement) before any ad code goes live
+- Add an About/contact page or section to `index.html`. AdSense reviews reject thin, contactless sites. `privacy.html` and `terms.html` already point to GitHub issues for contact; the home page has no such link
+- Add a consent solution for EEA/UK traffic (Google's CMP requirement) before any ad code goes live. `privacy.html` already commits to showing that choice first
 - Add `/ads.txt` once the publisher ID exists
-- Decide and document ad slot placement: banner zones on `index.html`, and *outside* the canvas on `online/index.html`. No interstitials over an in-progress game, nothing that reflows the board
+- Decide and document ad slot placement: banner zones on `index.html`, and *outside* the board on `online/index.html`. No interstitials over an in-progress game, nothing that reflows the board. `main`'s design guide puts links to the table and Ko-fi only where the player is at rest (home, game over); ads should follow the same rule
 - Add the AdSense verification snippet and submit the site
 
 ### Player experience
 
-- Add a visible **New Game / Restart** button. Today the only way to restart is to click any stack after a win (`game.ready()` returns false once `turn = -1`), which is undiscoverable
-- Replace "Player 0" / "Player 1" with human labels and a color legend
-- Show a live score ("chips showing: 3 – 2") so players can see progress toward 5 without counting
-- Add a proper win screen naming the winner, with a Play Again action, instead of only the tween-based highlight in the `win` UI callback
-- Explain *why* a stack is grayed out when tapped (3-chip limit vs. opponent's last move). The rule lives in `canTake`/`canGive` but is invisible to a new player
-- Add a link back to `tikitala.com` from the game page, outside the tutorial's last step
+- Explain the one remaining silent restriction: when you lift a lone chip off the table, empty spots dim with no tag or instruction saying why (a lone chip can't move to an empty spot). Full stacks show FULL, the locked stack is labelled, and lifted chips explain why they can't go back
 
 ---
 
@@ -96,9 +75,10 @@ All of these gate approval.
 
 ## Won't Do
 
-- Adding a build step, bundler or framework to the online game; conflicts with the constraints in `online/CLAUDE.md`
+- Adding a build step, bundler or framework to the online game; conflicts with principle 5 of the design guide (`docs/online/README.md` on `main`): plain HTML, CSS and JavaScript, as few dependencies as possible
 - Accounts, logins or player profiles; out of proportion for a free browser game
 - Moving website work onto `main`; the README is explicit that website changes branch off `gh-pages`
+- Undo after a move. Once a chip has been lifted off a stack the player has seen what was under it, so an undo would let anyone peek and take it back. The game already allows putting a chip back when it revealed nothing, and says "no takebacks" otherwise
 
 ---
 

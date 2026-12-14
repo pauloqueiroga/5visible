@@ -67,7 +67,8 @@
             font-weight: bold;
         }
 
-        h1 {
+        h1,
+        .section-title {
             font-size: 3em;
             padding-top: 20px;
             padding-bottom: 20px;
@@ -75,11 +76,43 @@
             color: #191919;
         }
 
-        h2 {
+        h2,
+        h3 {
             font-size: 2em;
             font-family: 'Bebas Neue';
             text-align: center;
             color: #191919;
+        }
+
+        h2.section-title,
+        p.section-title {
+            margin: 0.67em 0;
+        }
+
+        h3 {
+            margin: 0.83em 0;
+        }
+
+        .how-to {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            color: #191919;
+        }
+
+        .how-to h3 {
+            text-align: left;
+            margin: 1em 0 0.25em;
+        }
+
+        .how-to p,
+        .how-to li {
+            font-size: 1.2em;
+            line-height: 1.5;
+        }
+
+        .how-to p {
+            margin: 0.5em 0;
         }
 
         p {
@@ -252,42 +285,42 @@
 
     <div id="funding">
         <a href="https://tikitala.etsy.com" class="buy-button">BUY IT NOW!</a><br>
-        <a href="https://tikitala.etsy.com"><h1 class="special-text">JOIN THE FUN TODAY!</h1></a>
+        <a href="https://tikitala.etsy.com"><h2 class="special-text section-title">JOIN THE FUN TODAY!</h2></a>
         <div class="row">
             <div class="column">
                 <a href="https://tikitala.etsy.com">
-                    <h2 class="special-text">Order</h2>
+                    <h3 class="special-text">Order</h3>
                     <img class="center-responsive" style="max-width: 200px;" src="images/etsy_logo_sm_black.png" alt="Etsy" />
                 </a>
             </div>
             <div class="column">
                 <a href="https://www.tikitala.com/online/">
-                    <h2 class="special-text">Try Online</h2>
-                    <img class="center-responsive" style="max-width: 100px;" src="images/chip0small.png" alt="Online Beta" />
+                    <h3 class="special-text">Try Online</h3>
+                    <img class="center-responsive" style="max-width: 100px;" src="images/chip0small.png" alt="A TIKITALA chip showing 0" />
                 </a>
             </div>
             <div class="column">
                 <a href="https://github.com/sponsors/pauloqueiroga">
-                    <h2 class="special-text">Contribute</h2>
+                    <h3 class="special-text">Contribute</h3>
                     <img class="center-responsive" style="max-width: 170px;"
                         src="https://github.githubassets.com/images/modules/logos_page/GitHub-Logo.png" alt="GitHub" />
                     </a>
             </div>
             <div class="column">
                 <a href="https://www.kickstarter.com/projects/tikitala/tikitala-simple-strategy-and-memory-game-for-two-players">
-                    <h2 class="special-text">Follow</h2>
+                    <h3 class="special-text">Follow</h3>
                     <img class="center-responsive" style="max-width: 200px;" src="images/kickstarter-logo.png" alt="Kickstarter" />
                 </a>
             </div>
         </div>
     </div>
     
-    <h1 class="special-text" id="rules">Overall Rules</h1>
+    <h2 class="special-text section-title" id="rules">Overall Rules</h2>
     <div class="row">
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/2-players-small.png" alt="2 players" />
+                    <img src="images/2-players-small.png" alt="Two players" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">2 players, each having 8 chips</p>
@@ -297,7 +330,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/trophy-small.png" alt="trophy" />
+                    <img src="images/trophy-small.png" alt="A trophy" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">The first player to get 5 of their chips showing is the winner!</p>
@@ -307,7 +340,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/board-start-mini.png" alt="initial setup" />
+                    <img src="images/board-start-mini.png" alt="The opening table: four chips, two showing 0 and two showing 1" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Start by placing 2 chips from each player on the table</p>
@@ -317,7 +350,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/take-turns-small.png" alt="initial setup" />
+                    <img src="images/take-turns-small.png" alt="Two players with arrows passing the turn back and forth" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Each player takes turns playing one move at a time</p>
@@ -325,12 +358,12 @@
             </div>
         </div>
     </div>
-    <h1 class="special-text">Movement Rules</h1>
+    <h2 class="special-text section-title">Movement Rules</h2>
     <div class="row">
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/add-chip-table-small.png" alt="initial setup" />
+                    <img src="images/add-chip-table-small.png" alt="A single chip on the table, starting a new stack" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Add one new chip to the table, starting a new stack</p>
@@ -340,7 +373,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/add-chip-stack-small.png" alt="initial setup" />
+                    <img src="images/add-chip-stack-small.png" alt="A chip added on top of a stack" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Add one new chip to an existing stack</p>
@@ -350,7 +383,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/move-chip-small.png" alt="initial setup" />
+                    <img src="images/move-chip-small.png" alt="Arrows moving the top chip from one stack to another" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Move one chip from the top of one stack to an existing or new stack</p>
@@ -360,7 +393,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/stack-options-small.png" alt="3 chips per stack" />
+                    <img src="images/stack-options-small.png" alt="Stacks of 1, 2 and 3 chips are allowed; a stack of 4 is crossed out" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">A stack can have 1, 2 or 3 chips</p>
@@ -372,7 +405,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/no-peeking-small.png" alt="no peeking!" />
+                    <img src="images/no-peeking-small.png" alt="No peeking!" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Players cannot peek or look under the topmost chips</p>
@@ -382,7 +415,7 @@
         <div class="column">
             <div class="card">
                 <div class="card-header">
-                    <img src="images/no-touch-small.png" alt="initial setup" />
+                    <img src="images/no-touch-small.png" alt="A pointing hand, crossed out" />
                 </div>
                 <div class="card-footer">
                     <p class="special-text">Players cannot move the chip most recently moved by their opponent</p>
@@ -390,8 +423,44 @@
             </div>
         </div>
     </div>
+    <section class="how-to" aria-labelledby="how-to-play">
+        <h2 class="special-text section-title" id="how-to-play">How to play TIKITALA</h2>
+        <p>TIKITALA is a tabletop game for two players. Each player has 8 chips: one player's chips
+            show a 0, the other player's a 1. Every chip looks the same from the side, so once a chip is
+            covered, only your memory tells you whose it is.</p>
+
+        <h3 class="special-text">Setting up</h3>
+        <p>Start with four chips on the table, each one on its own: two from each player. The table has
+            room for nine stacks. The other six chips stay with each player, ready to play.</p>
+
+        <h3 class="special-text">How to win</h3>
+        <p>The first player with 5 of their own chips showing on top of the stacks wins.</p>
+
+        <h3 class="special-text">Your turn</h3>
+        <p>Players take turns, and each turn is exactly one move. You can:</p>
+        <ul>
+            <li>add one of your chips to the table, starting a new stack;</li>
+            <li>add one of your chips on top of a stack that is already there; or</li>
+            <li>move the top chip of any stack, yours or your opponent's, onto another stack or to an
+                empty spot.</li>
+        </ul>
+
+        <h3 class="special-text">The limits</h3>
+        <ul>
+            <li>A stack holds 1, 2 or 3 chips, never more.</li>
+            <li>No peeking: nobody may look under the top chip of a stack.</li>
+            <li>You cannot move the chip your opponent moved last.</li>
+        </ul>
+
+        <h3 class="special-text">Strategy</h3>
+        <p>Cover your opponent's chips to take them out of the count, and remember what you bury. When
+            a chip is lifted off a stack, whatever was under it shows again, and it might not be the
+            chip you expect.</p>
+        <p>Try it now, against the computer or with a friend on the same device, at
+            <a href="https://www.tikitala.com/online/">TIKITALA Online</a>.</p>
+    </section>
     <a href="https://tikitala.etsy.com" class="buy-button">BUY IT NOW!</a><br>
-    <h1 class="special-text">Thank you very much!</h1>
+    <p class="special-text section-title">Thank you very much!</p>
 
     <blockquote class="twitter-tweet"><p lang="en" dir="ltr">Quick demo play video, getting ready for the <a href="https://twitter.com/hashtag/kickstartercampaign?src=hash&amp;ref_src=twsrc%5Etfw">#kickstartercampaign</a>... <a href="https://t.co/SotVAITclO">https://t.co/SotVAITclO</a> <a href="https://twitter.com/hashtag/tikitala?src=hash&amp;ref_src=twsrc%5Etfw">#tikitala</a></p>&mdash; TIKI TALA (@tikitala) <a href="https://twitter.com/tikitala/status/1564432516261584897?ref_src=twsrc%5Etfw">August 30, 2022</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     <a href="https://tikitala.etsy.com" class="buy-button">BUY IT NOW!</a><br>
