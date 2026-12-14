@@ -91,7 +91,7 @@ All of these gate approval.
 
 ## In Progress
 
-- Online 2-player, phase 1: play a friend by link, no backend (`docs/online/play-a-friend.md`)
+- Online 2-player, phase 1: play a friend by link, no backend (`docs/online/play-a-friend.md`). Built and tested in two browsers; before merging, play a game between two real phones (share sheets, and how chat apps show the link), and review the new Portuguese strings
 
 ---
 

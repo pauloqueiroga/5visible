@@ -98,8 +98,10 @@ never trusted, only checked:
 | An earlier point in your game | Your game stays as it is. *That link is from earlier in this game.* |
 | Anything else: an illegal move, a different history, a move made in your seat | Your game stays as it is. *This link doesn't match your game.* |
 
-"Their move" is more than one move only when you had no legal move and the turn came back to them;
-every move after yours must still be theirs.
+"Their move" could be more than one move only if you had no legal move and the turn came back to
+them; every move after yours must still be theirs. Under the current rules that never happens (a
+player with chips in their stash can always drop one, and one without has eight chips on the table,
+which always leaves a move), but the check allows for it.
 
 There is no server to keep anyone honest, and play by link does not pretend otherwise. A link is a
 seat for whoever's turn it is: forward it, and someone else plays your move. Between friends that is
@@ -125,7 +127,7 @@ back the same way.* Then:
 - **Start a game** (primary), *You go first*.
 - **Your games**, most recently changed first. Each row says *Your move*, *Their move*, *You win* or
   *They win*, then the score (yours first), the number of moves and the day. Rows waiting on you are
-  drawn in ink, like the level you played last. Tapping a row opens the game.
+  lime, the color of *your move*. Tapping a row opens the game.
 - Footer: *No accounts, no downloads. The link opens the game in any browser.*
 
 **The game.** The same screen as every mode, header *vs Friend*, panels *You · 0* and *Friend · 1*

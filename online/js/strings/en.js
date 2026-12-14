@@ -18,6 +18,10 @@ export default {
   'home.computer.sub': 'Offline. No connection needed.',
   'home.computer.continue': 'Continue your {level} game · {a}–{b}',
   'home.computer.new': 'New game against the computer',
+  'home.friend': 'Play a friend online',                            // [display]
+  'home.friend.sub': 'Send a link. No sign-up.',
+  'home.friend.yourMove': { one: 'Your move in {n} game', other: 'Your move in {n} games' },
+  'home.friend.waiting': 'Waiting for their move',
   'home.pass': 'Pass & play',                                       // [display]
   'home.pass.sub': 'Two players on this device',
   'home.pass.continue': 'Continue: Player {p}’s move · {a}–{b}',
@@ -46,16 +50,27 @@ export default {
   'level.ruthless.name': 'Ruthless',                                // [display]
   'level.ruthless.about': 'Remembers almost every chip and thinks a move ahead.',
 
+  // playing a friend by link
+  'friend.title': 'Play a friend',                                  // [display]
+  'friend.sub': 'You play 0 and go first. Make your move, then send the link. Their move comes back the same way.',
+  'friend.start': 'Start a game',                                   // [display]
+  'friend.startSub': 'You go first',
+  'friend.games': 'Your games',                                     // [display]
+  'friend.row': { one: '{a}–{b} · {n} move · {date}', other: '{a}–{b} · {n} moves · {date}' },   // your score first; {date} is a day, written by the browser
+  'friend.footer': 'No accounts, no downloads. The link opens the game in any browser.',
+
   // the game screen: header and panels
   'game': 'Game',
   'head.computer': 'vs Computer · {level}',
   'head.pass': 'Pass & play',
+  'head.friend': 'vs Friend',
   'panel.other': 'Other player',
   'panel.me': 'Your turn',
   'panel.otherStash': { zero: 'No chips left in stash', one: '{n} chip left in stash', other: '{n} chips left in stash' },
   'name.you': 'You · {p}',                                          // [display]
   'name.them': 'Them · {p}',                                        // [display]
   'name.computer': 'Computer · {p}',                                // [display]
+  'name.friend': 'Friend · {p}',                                    // [display]
   'name.player': 'Player {p}',                                      // [display]
   'score': '{n} / 5 ON TOP',                                        // [label]
 
@@ -72,6 +87,24 @@ export default {
   'passed.you': 'You had no legal move.',
   'passed.computer': 'The computer had no legal move.',
   'passed.player': 'Player {p} had no legal move.',
+  'passed.friend': 'Your friend had no legal move.',
+
+  // against a friend: your move is made, and goes by link
+  'turn.send': 'Send your move',                                    // [display]
+  'turn.sendText': 'Your friend plays next: send them the link. Their move comes back the same way.',
+  'turn.theirs': 'Their move',                                      // [display]
+  'turn.sent': 'Their move comes back as a link. Lost yours? Send it again.',
+  'send.link': 'Send link',                                         // [display]
+  'send.copy': 'Copy link',
+  // the line that goes with the link: adapt freely, it is a message to a friend
+  'send.first': 'Let’s play TIKITALA. I made the first move; now it’s yours.',
+  'send.move': 'Your move in our TIKITALA game.',
+  'send.won': 'Five on top: I won our TIKITALA game. Come and see the big reveal.',
+  'send.over': 'Our TIKITALA game is over. Come and see the big reveal.',
+  // a link that does not fit the game on this device
+  'link.older': 'That link is from earlier in this game.',
+  'link.mismatch': 'This link doesn’t match your game.',
+  'link.broken': 'This link is broken. Ask for it again.',
 
   // your stash, and the chip in your hand
   'stash': 'Stash',                                                 // [display]
@@ -108,6 +141,7 @@ export default {
   // the end of a game, before the reveal opens
   'end.five': 'Five on top!',                                       // [display]
   'end.computerFive': 'The computer has five',                      // [display]
+  'end.friendFive': 'They have five',                               // [display]
   'end.flip': 'Every stack is about to flip open.',
   'end.youWin': 'You win. Every stack is about to flip open.',
   'end.playerWins': 'Player {p} wins. Every stack is about to flip open.',
@@ -117,15 +151,19 @@ export default {
   'live.moved.you': 'You moved a chip.',
   'live.moved.computer': 'The computer moved a chip.',
   'live.moved.player': 'Player {p} moved a chip.',
+  'live.moved.friend': 'Your friend moved a chip.',
   'live.uncovered.you': 'You moved a chip and uncovered one.',
   'live.uncovered.computer': 'The computer moved a chip and uncovered one.',
   'live.uncovered.player': 'Player {p} moved a chip and uncovered one.',
+  'live.uncovered.friend': 'Your friend moved a chip and uncovered one.',
   'live.win.you': 'You have five on top and win.',
   'live.win.computer': 'The computer has five on top and wins.',
   'live.win.player': 'Player {p} has five on top and wins.',
+  'live.win.friend': 'Your friend has five on top and wins.',
   'live.next.you': 'Your move.',
   'live.next.computer': 'The computer’s move.',
   'live.next.player': 'Player {p}’s move.',
+  'live.next.friend': 'Send your move to your friend.',
 
   // lessons
   'lesson.count': 'LESSON {n} OF {total}',                          // [label]
@@ -135,6 +173,7 @@ export default {
   'lesson.them': 'Them',
   'lesson.next': 'Next lesson',                                     // [display]
   'lesson.toComputer': 'Play the computer',                         // [display]
+  'lesson.toFriend': 'Back to your game',                           // [display]
 
   'lesson.win.title': 'Five on top wins',                           // [display]
   'lesson.win.body': 'Only the top chip of each stack counts. You have 4 on top. Take a new 0 from your stash and start a stack on an empty spot.',
@@ -169,9 +208,12 @@ export default {
   'over.youWin': 'You win',                                         // [display] very big
   'over.computerWins': 'Computer wins',                             // [display] very big
   'over.playerWins': 'Player {p} wins',                             // [display] very big
+  'over.theyWin': 'They win',                                       // [display] very big
   'over.youWinSub': '{a} on top. The computer had {b}.',
   'over.computerWinsSub': 'The computer got {a} on top. You had {b}.',
   'over.playerWinsSub': '{a} on top. Player {p} had {b}.',
+  'over.theyWinSub': 'They got {a} on top. You had {b}.',
+  'over.youWinFriendSub': '{a} on top. Your friend had {b}.',
   'reveal.title': 'The big reveal',                                 // [display]
   'reveal.stack': 'Stack, top to bottom: {chips}',
   'over.rematch': 'Rematch',                                        // [display]

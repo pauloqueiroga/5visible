@@ -45,7 +45,8 @@ button, a { touch-action: manipulation; }
 .screen { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
 .screen-lime { background: var(--lime); color: var(--ink); }
 .screen-ink { background: var(--ink); color: var(--chalk); }
-.screen-lime a { color: var(--ink); }
+.screen-chalk { background: var(--chalk); color: var(--ink); }
+.screen-lime a, .screen-chalk a { color: var(--ink); }
 
 /* ---------- shared controls ---------- */
 
@@ -148,6 +149,27 @@ button, a { touch-action: manipulation; }
 .level-last { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 8px; background: var(--lime); color: var(--ink); }
 .level-about { font-size: 14px; line-height: 1.35; font-weight: 500; color: var(--muted-on-lime); text-wrap: pretty; }
 
+/* ---------- playing a friend by link ---------- */
+
+.friend {
+  box-sizing: border-box; min-height: 100%; max-width: 520px; margin: 0 auto;
+  padding: max(6px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+}
+.friend-start { margin-top: 18px; }
+.friend-games { margin-top: 26px; }
+.friend-games-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: 0.03em; }
+.friend-list { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.friend-game {
+  display: flex; align-items: center; gap: 14px; min-height: 64px; box-sizing: border-box;
+  padding: 10px 14px 10px 18px; border-radius: 18px; border: 2px solid var(--ink); text-decoration: none;
+}
+.friend-game.is-yours { background: var(--lime); }   /* lime is for "your move" */
+.friend-game-status { font-family: var(--display); font-size: 26px; line-height: 1; letter-spacing: 0.03em; }
+.friend-game-about { font-size: 14px; font-weight: 500; color: var(--muted-on-chalk); }
+.friend-game.is-yours .friend-game-about { color: var(--muted-on-lime); }
+.friend-footer { margin: auto 0 0; padding-top: 22px; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--muted-on-chalk); text-align: center; text-wrap: balance; }
+
 /* ---------- the game ---------- */
 
 .game {
@@ -226,6 +248,9 @@ button, a { touch-action: manipulation; }
 }
 .no-takebacks svg { width: 18px; height: 18px; }
 .row-next .btn-big { min-height: 60px; }
+.row-send .btn-big { flex: 1; width: auto; min-width: 0; min-height: 60px; }
+.row-send .btn-putback { margin-left: 0; min-height: 60px; }
+.row-send .btn-big.is-sent { background: none; color: var(--chalk); border: 2px solid var(--line-on-ink); }   /* sent: sending again is only a fallback */
 
 /* ---------- the board: spots, tags, trail, bubbles ---------- */
 
@@ -316,10 +341,9 @@ button, a { touch-action: manipulation; }
 .over-actions { grid-area: actions; display: grid; gap: 10px; }   /* one button per row */
 .btn-wide {
   display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; padding: 0 18px;
-  border-radius: 18px; cursor: pointer; font-family: var(--display); font-size: 26px; letter-spacing: 0.03em;
+  border: 0; border-radius: 18px; cursor: pointer; font-family: var(--display); font-size: 26px; letter-spacing: 0.03em;
 }
 .btn-wide svg { width: 22px; height: 22px; flex: none; }
-#btn-rematch { border: 0; }
 .btn-secondary { border: 2px solid var(--ink); background: var(--lime-pale); color: var(--ink); }
 .promo { grid-area: promo; display: flex; align-items: center; gap: 14px; padding: 9px 14px 9px 9px; border-radius: 20px; background: var(--ink); text-decoration: none; }
 .screen-lime .promo { color: var(--chalk); }

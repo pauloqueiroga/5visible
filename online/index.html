@@ -58,6 +58,7 @@
     <symbol id="tk-i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></g></symbol>
     <symbol id="tk-i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></g></symbol>
     <symbol id="tk-i-replay" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></g></symbol>
+    <symbol id="tk-i-friends" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M15.6 14.2a5 5 0 0 1 5.4 5"/></g></symbol>
     <symbol id="tk-i-computer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 16h6"/><circle cx="9" cy="12.5" r="1.2"/><circle cx="15" cy="12.5" r="1.2"/></g></symbol>
     <symbol id="tk-i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="tk-i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></g></symbol>
@@ -87,6 +88,14 @@
             <svg class="btn-chevron" aria-hidden="true"><use href="#tk-i-chevron"/></svg>
           </button>
           <button type="button" class="btn-plain" id="btn-computer-new" data-i18n="home.computer.new" hidden></button>
+          <button type="button" class="btn-big btn-secondary-big" id="btn-friend">
+            <svg class="btn-icon" aria-hidden="true"><use href="#tk-i-friends"/></svg>
+            <span class="btn-text">
+              <span class="btn-label" data-i18n="home.friend" data-fit="20"></span>
+              <span class="btn-sub" id="friend-sub"></span>
+            </span>
+            <svg class="btn-chevron" aria-hidden="true"><use href="#tk-i-chevron"/></svg>
+          </button>
           <button type="button" class="btn-big btn-secondary-big" id="btn-play">
             <svg class="btn-icon" aria-hidden="true"><use href="#tk-i-phone"/></svg>
             <span class="btn-text">
@@ -150,6 +159,32 @@
             <svg class="btn-chevron" aria-hidden="true"><use href="#tk-i-chevron"/></svg>
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- Playing a friend by link: start a game, or open one of yours -->
+    <section id="screen-friend" class="screen screen-chalk" aria-labelledby="friend-title" hidden>
+      <div class="friend">
+        <header class="levels-head">
+          <a class="icon-btn" href="#" data-i18n-label="nav.back">
+            <svg aria-hidden="true"><use href="#tk-i-back"/></svg>
+          </a>
+          <h1 id="friend-title" tabindex="-1" data-i18n="friend.title" data-fit="24"></h1>
+        </header>
+        <p class="levels-sub" data-i18n="friend.sub"></p>
+        <button type="button" class="btn-big btn-primary friend-start" id="btn-friend-start">
+          <svg class="btn-icon" aria-hidden="true"><use href="#tk-i-plus"/></svg>
+          <span class="btn-text">
+            <span class="btn-label" data-i18n="friend.start" data-fit="20"></span>
+            <span class="btn-sub" data-i18n="friend.startSub"></span>
+          </span>
+          <svg class="btn-chevron" aria-hidden="true"><use href="#tk-i-chevron"/></svg>
+        </button>
+        <section class="friend-games" id="friend-games" aria-labelledby="friend-games-title" hidden>
+          <h2 id="friend-games-title" class="friend-games-title" data-i18n="friend.games" data-fit="20"></h2>
+          <div class="friend-list" id="friend-list"></div>
+        </section>
+        <p class="friend-footer" data-i18n="friend.footer"></p>
       </div>
     </section>
 
@@ -239,6 +274,13 @@
               <span data-i18n="hand.noTakebacks"></span>
             </div>
           </div>
+          <div class="row row-send" id="row-send" hidden>
+            <button type="button" class="btn-big btn-lime" id="btn-send">
+              <svg class="btn-icon" aria-hidden="true"><use href="#tk-i-share"/></svg>
+              <span class="btn-text"><span class="btn-label" data-i18n="send.link" data-fit="20"></span></span>
+            </button>
+            <button type="button" class="btn-putback" id="btn-copy" data-i18n="send.copy"></button>
+          </div>
           <div class="row row-next" id="row-next" hidden>
             <button type="button" class="btn-big btn-lime" id="btn-next">
               <span class="btn-text"><span class="btn-label" id="next-label" data-fit="20"></span></span>
@@ -277,7 +319,7 @@
           </button>
           <button type="button" class="btn-wide btn-secondary" id="btn-share">
             <svg aria-hidden="true"><use href="#tk-i-share"/></svg>
-            <span data-i18n="over.share"></span>
+            <span id="share-label"></span>
           </button>
         </div>
         <a class="promo" href="https://tikitala.com">

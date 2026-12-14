@@ -1,9 +1,11 @@
-// TIKITALA Online: screens, playing the computer, pass & play, the lessons and the end-of-game reveal.
-// Rules live in rules.js, the computer in computer.js, chips in chip.js and the table in board.js.
-// Every word comes from the string tables through i18n.js.
+// TIKITALA Online: screens, playing the computer, playing a friend by link, pass & play, the lessons and
+// the end-of-game reveal. Rules live in rules.js, the computer in computer.js, links to a friend in
+// link.js, chips in chip.js and the table in board.js. Every word comes from the string tables
+// through i18n.js.
 
 import * as R from './rules.js';
 import * as AI from './computer.js';
+import * as Link from './link.js';
 import { chipStack } from './chip.js';
 import { Board, boardScale } from './board.js';
 import { LESSONS, lessonGame } from './lessons.js';
@@ -13,6 +15,8 @@ const PASS_KEY = 'tikitala.online.passplay.v1';
 const CPU_KEY = 'tikitala.online.computer.v1';
 const LEVEL_KEY = 'tikitala.online.level.v1';
 const LEARNED_KEY = 'tikitala.online.learned.v1';
+const FRIEND_KEY = 'tikitala.online.friend.v1';
+const FRIEND_GAMES = 20;        // games with friends kept on this device
 const COLORS = true;            // the orange and blue player rings
 const END_PAUSE = 1300;         // how long the winning table shows before the reveal
 const THINK = 800;              // how long the computer "thinks" before its move
@@ -34,10 +38,11 @@ function track(name, params) {
 // ---------- state ----------
 
 const ui = {
-  screen: null,      // 'home' | 'levels' | 'game' | 'over'
-  mode: 'pass',      // 'pass' | 'cpu' | 'lesson'
+  screen: null,      // 'home' | 'levels' | 'friend' | 'game' | 'over'
+  mode: 'pass',      // 'pass' | 'cpu' | 'friend' | 'lesson'
   pass: null,        // the pass & play game
   cpu: null,         // { game, level, mem }: the game against the computer and what it remembers
+  friend: null,      // { id, moves, me, sent, at, game }: the open game with a friend (see loadFriends)
   hand: -1,          // the stack the chip in your hand came from, or -1
   ending: false,     // the winning table is showing, the reveal is about to open
   thinking: false,   // the computer is about to move
@@ -58,9 +63,41 @@ function loadCpu() {
   return saved;
 }
 
+// Games with friends are saved as [{ id, moves, me, sent, at }], most recently changed first, with the
+// moves written as in a link. The table is rebuilt from the moves, so a saved game is checked like a link.
+function friendFrom(saved) {
+  if (!saved || !Link.isId(saved.id) || (saved.me !== 0 && saved.me !== 1)) return null;
+  const moves = Link.decodeMoves(saved.moves);
+  const played = moves && Link.replay(saved.id, moves);
+  if (!played) return null;
+  return { id: saved.id, moves, me: saved.me, sent: !!saved.sent, at: Number(saved.at) || 0, game: played.game };
+}
+
+function loadFriends() {
+  const list = store.get(FRIEND_KEY);
+  return Array.isArray(list) ? list.map(friendFrom).filter(Boolean) : [];
+}
+
+// a saved game, or the one just started here (it is saved once it has a move)
+function loadFriend(id) {
+  const list = store.get(FRIEND_KEY);
+  const saved = Array.isArray(list) ? friendFrom(list.find((s) => s && s.id === id)) : null;
+  return saved || (ui.friend && ui.friend.id === id ? ui.friend : null);
+}
+
+function keepFriend(f) {
+  if (!f.moves.length) return;
+  const list = store.get(FRIEND_KEY);
+  const others = Array.isArray(list) ? list.filter((s) => s && s.id !== f.id) : [];
+  const next = [{ id: f.id, moves: Link.encodeMoves(f.moves), me: f.me, sent: f.sent, at: f.at }, ...others];
+  next.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+  store.set(FRIEND_KEY, next.slice(0, FRIEND_GAMES));
+}
+
 function save() {
   if (ui.pass && ui.pass.winner === null) store.set(PASS_KEY, ui.pass); else store.remove(PASS_KEY);
   if (ui.cpu && ui.cpu.game.winner === null) store.set(CPU_KEY, ui.cpu); else store.remove(CPU_KEY);
+  if (ui.friend) keepFriend(ui.friend);
 }
 
 function newCpuGame(level) {
@@ -75,16 +112,37 @@ function newPassGame() {
   return R.newGame();
 }
 
+// you play 0 and go first, as in every mode
+function newFriendGame() {
+  const id = Link.newId();
+  track('game_start', { mode: 'friend', seat: 0 });
+  return { id, moves: [], me: 0, sent: false, at: Date.now(), game: Link.replay(id, []).game };
+}
+
 function current() {
   if (ui.mode === 'lesson') return ui.lesson.game;
   if (ui.mode === 'cpu') return ui.cpu.game;
+  if (ui.mode === 'friend') return ui.friend.game;
   return ui.pass;
 }
 
 function setCurrent(game) {
   if (ui.mode === 'lesson') ui.lesson.game = game;
   else if (ui.mode === 'cpu') ui.cpu.game = game;
+  else if (ui.mode === 'friend') ui.friend.game = game;
   else ui.pass = game;
+}
+
+// the player in the bottom panel: you, or in pass & play whoever's turn it is
+function seat() {
+  if (ui.mode === 'friend') return ui.friend.me;
+  return ui.mode === 'pass' ? current().turn : 0;
+}
+
+// the open game with a friend, if it is waiting on your move
+function friendToPlay() {
+  const f = ui.friend;
+  return f && f.game.winner === null && f.game.turn === f.me ? f : null;
 }
 
 function compact() {
@@ -112,9 +170,11 @@ function levelName(level) {
   return t('level.' + level + '.name');
 }
 
-// who a sentence is about: 'you' or 'computer' against the computer, 'player' in pass & play
+// who a sentence is about: 'you' or 'computer' against the computer, 'you' or 'friend' against a
+// friend, 'player' in pass & play
 function who(p) {
   if (ui.mode === 'cpu') return p === 0 ? 'you' : 'computer';
+  if (ui.mode === 'friend') return p === ui.friend.me ? 'you' : 'friend';
   return 'player';
 }
 
@@ -139,7 +199,8 @@ function fitText() {
   });
 }
 
-// ---------- routing: #computer, #computer/play, #play, #learn, #learn/2, or home ----------
+// ---------- routing: #computer, #computer/play, #friend, #friend/<game>, #play, #learn, #learn/2, or home ----------
+// A link from a friend, #friend/1.<game>.<moves>, is read and kept, then the address becomes #friend/<game>.
 
 function route() {
   window.clearTimeout(ui.timer);
@@ -164,6 +225,10 @@ function route() {
     if (ui.cpu.game.winner === null && ui.cpu.game.turn === 1) computerTurn();
   } else if (hash === 'computer') {
     show('levels');
+  } else if (hash === 'friend') {
+    show('friend');
+  } else if (hash.startsWith('friend/')) {
+    openFriend(hash.slice(7));
   } else {
     show('home');
   }
@@ -172,14 +237,15 @@ function route() {
 function show(screen) {
   const changed = ui.screen !== screen;
   ui.screen = screen;
-  for (const id of ['home', 'levels', 'game', 'over']) $('screen-' + id).hidden = id !== screen;
+  for (const id of ['home', 'levels', 'friend', 'game', 'over']) $('screen-' + id).hidden = id !== screen;
   if (screen === 'home') renderHome();
   if (screen === 'levels') renderLevels();
+  if (screen === 'friend') renderFriend();
   if (screen === 'game') renderGame();
   if (screen === 'over') renderOver();
   fitText();
   if (changed) {
-    const focus = { home: 'home-title', levels: 'levels-title', over: 'over-title' }[screen] || (ui.mode === 'lesson' ? 'lesson-title' : null);
+    const focus = { home: 'home-title', levels: 'levels-title', friend: 'friend-title', over: 'over-title' }[screen] || (ui.mode === 'lesson' ? 'lesson-title' : null);
     if (focus) $(focus).focus({ preventScroll: true });
     $('screen-' + screen).scrollTop = 0;
   }
@@ -204,6 +270,9 @@ function renderHome() {
     $('play-sub').textContent = t('home.pass.sub');
     $('btn-new').hidden = true;
   }
+  const friends = loadFriends().filter((f) => f.game.winner === null);
+  const yours = friends.filter((f) => f.game.turn === f.me).length;
+  $('friend-sub').textContent = yours ? t('home.friend.yourMove', { n: yours }) : t(friends.length ? 'home.friend.waiting' : 'home.friend.sub');
   const chips = document.querySelector('.home-chips');
   if (!chips.childElementCount) {
     const deco = [
@@ -236,6 +305,107 @@ function startCpu(level) {
   if (location.hash === '#computer/play') route(); else location.hash = '#computer/play';
 }
 
+// ---------- playing a friend by link ----------
+
+function renderFriend() {
+  const list = loadFriends();
+  $('friend-games').hidden = !list.length;
+  const day = new Intl.DateTimeFormat(language(), { day: 'numeric', month: 'short' });
+  $('friend-list').replaceChildren(...list.map((f) => {
+    const g = f.game;
+    const yours = g.winner === null && g.turn === f.me;
+    const row = document.createElement('a');
+    row.className = 'friend-game' + (yours ? ' is-yours' : '');
+    row.href = '#friend/' + f.id;
+    row.innerHTML = '<span class="level-text"><span class="friend-game-status" data-fit="20"></span><span class="friend-game-about"></span></span>' +
+      '<svg class="btn-chevron" aria-hidden="true"><use href="#tk-i-chevron"/></svg>';
+    const status = g.winner !== null ? (g.winner === f.me ? 'over.youWin' : 'over.theyWin') : (yours ? 'turn.you' : 'turn.theirs');
+    row.querySelector('.friend-game-status').textContent = t(status);
+    row.querySelector('.friend-game-about').textContent = t('friend.row', { a: R.onTop(g, f.me), b: R.onTop(g, 1 - f.me), n: g.moves, date: day.format(new Date(f.at)) });
+    return row;
+  }));
+}
+
+function startFriend() {
+  window.clearTimeout(ui.timer);
+  ui.friend = newFriendGame();
+  location.hash = '#friend/' + ui.friend.id;
+}
+
+// reads a link and keeps what it brings: { friend, arrived }, where arrived means a move (or a whole
+// game) came in with it, or null if the link is broken. See the table in docs/online/play-a-friend.md.
+function receive(path) {
+  const link = Link.parseLink(path);
+  const mine = link && loadFriend(link.id);
+  const got = link ? Link.check(link.id, mine, link.moves) : { status: 'broken' };
+  if (got.status === 'broken') { toast(t('link.broken')); return null; }
+  if (got.status === 'older') toast(t('link.older'));
+  if (got.status === 'mismatch') toast(t('link.mismatch'));
+  if (got.status !== 'new' && got.status !== 'theirs') return { friend: mine, arrived: false };
+  const me = got.status === 'new' ? Link.seatOf(got) : mine.me;
+  if (got.status === 'new' && got.game.winner === null) track('game_start', { mode: 'friend', seat: me });
+  const friend = { id: link.id, moves: link.moves, me, sent: false, at: Date.now(), game: got.game };
+  keepFriend(friend);
+  return { friend, arrived: true };
+}
+
+function openFriend(path) {
+  const got = path.includes('.') ? receive(path) : { friend: loadFriend(path), arrived: false };
+  const f = got && got.friend;
+  history.replaceState(null, '', f ? '#friend/' + f.id : '#friend');
+  if (!f) { show('friend'); return; }
+  ui.mode = 'friend';
+  ui.friend = f;
+  const g = f.game;
+  if (!got.arrived) { show(g.winner !== null ? 'over' : 'game'); return; }
+  // their move, as the computer's would be: the trail, and if it ended the game, the winning table first
+  const what = t((g.last.uncovered ? 'live.uncovered.' : 'live.moved.') + who(g.last.by), { p: g.last.by });
+  if (g.winner !== null) {
+    ui.ending = true;
+    show('game');
+    announce(what + ' ' + t('live.win.' + who(g.winner), { p: g.winner }));
+    ui.timer = window.setTimeout(() => { ui.ending = false; show('over'); }, END_PAUSE);
+    return;
+  }
+  show('game');
+  announce(what + ' ' + t('live.next.' + who(g.turn), { p: g.turn }));
+}
+
+function friendUrl() {
+  return location.origin + location.pathname + '#' + Link.linkHash(ui.friend.id, ui.friend.moves);
+}
+
+function markSent() {
+  ui.friend.sent = true;
+  save();
+  if (ui.screen === 'game') renderGame();
+  if (ui.screen === 'over') renderOver();
+}
+
+// the phone's share sheet, with a line to go with the link; where there is none, both are copied
+async function sendLink() {
+  const f = ui.friend;
+  const g = f.game;
+  const text = t(g.winner === null ? (f.moves.length < 2 ? 'send.first' : 'send.move') : (g.winner === f.me ? 'send.won' : 'send.over'));
+  const url = friendUrl();
+  try {
+    if (navigator.share) { await navigator.share({ title: 'TIKITALA', text, url }); markSent(); return; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  copy(text + ' ' + url);
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(t('share.copied'));
+    markSent();
+  } catch (e) {
+    toast(t('share.link', { url: friendUrl() }));
+  }
+}
+
 // ---------- the table, for every mode ----------
 
 let board = null;
@@ -249,6 +419,7 @@ function interactive() {
   if (ui.mode === 'lesson') return !ui.lesson.done;
   const g = current();
   if (g.winner !== null) return false;
+  if (ui.mode === 'friend') return g.turn === ui.friend.me;
   return ui.mode !== 'cpu' || g.turn === 0;
 }
 
@@ -297,6 +468,7 @@ function commit(from, to) {
   }
 
   if (ui.mode === 'cpu') ui.cpu.mem = AI.afterMove(after, ui.cpu.mem, ui.cpu.level);
+  if (ui.mode === 'friend') Object.assign(ui.friend, { moves: [...ui.friend.moves, [from, to]], sent: false, at: Date.now() });
   save();
 
   const what = t((after.last.uncovered ? 'live.uncovered.' : 'live.moved.') + who(before.turn), { p: before.turn });
@@ -304,7 +476,8 @@ function commit(from, to) {
     ui.ending = true;
     renderGame();
     announce(what + ' ' + t('live.win.' + who(after.winner), { p: after.winner }));
-    track('game_end', { mode: ui.mode === 'cpu' ? 'computer' : 'pass_and_play', level: ui.mode === 'cpu' ? ui.cpu.level : undefined, moves: after.moves, winner: after.winner });
+    const mode = { cpu: 'computer', friend: 'friend', pass: 'pass_and_play' }[ui.mode];
+    track('game_end', { mode, level: ui.mode === 'cpu' ? ui.cpu.level : undefined, moves: after.moves, winner: after.winner });
     ui.timer = window.setTimeout(() => { ui.ending = false; show('over'); }, END_PAUSE);
     return;
   }
@@ -340,19 +513,26 @@ function pips(el, n, p) {
 function renderGame() {
   const lesson = ui.mode === 'lesson';
   const cpu = ui.mode === 'cpu';
+  const friend = ui.mode === 'friend';
   const L = lesson ? LESSONS[ui.lessonIndex] : null;
   const done = lesson && ui.lesson.done;
   const g = current();
-  const me = lesson || cpu ? 0 : g.turn;          // in pass & play, the bottom panel is whoever's turn it is
+  const me = seat();
   const other = 1 - me;
-  const nameOf = (p) => t(lesson ? (p === 0 ? 'name.you' : 'name.them') : cpu ? (p === 0 ? 'name.you' : 'name.computer') : 'name.player', { p });
+  const waiting = friend && g.winner === null && g.turn !== me;   // your move is made: send it
+  const nameOf = (p) => {
+    if (lesson) return t(p === 0 ? 'name.you' : 'name.them', { p });
+    if (cpu) return t(p === 0 ? 'name.you' : 'name.computer', { p });
+    if (friend) return t(p === me ? 'name.you' : 'name.friend', { p });
+    return t('name.player', { p });
+  };
   const owner = (p) => t(String(p) === String(me) ? 'spot.yours' : 'spot.theirs', { p });
   const holding = ui.hand >= 0;
   const live = interactive();
   const tileChip = compact() ? 44 : 56;
 
   $('screen-game').classList.toggle('is-lesson', lesson);
-  $('mode-label').textContent = cpu ? t('head.computer', { level: levelName(ui.cpu.level) }) : t('head.pass');
+  $('mode-label').textContent = cpu ? t('head.computer', { level: levelName(ui.cpu.level) }) : t(friend ? 'head.friend' : 'head.pass');
 
   // header and the panel above the table
   if (lesson) {
@@ -435,30 +615,40 @@ function renderGame() {
     if (cpu && g.winner === 1) {
       headline.textContent = t('end.computerFive');
       instruction.textContent = t('end.flip');
+    } else if (friend && g.winner !== me) {
+      headline.textContent = t('end.friendFive');
+      instruction.textContent = t('end.flip');
     } else {
       headline.textContent = t('end.five');
-      instruction.textContent = cpu ? t('end.youWin') : t('end.playerWins', { p: g.winner });
+      instruction.textContent = cpu || friend ? t('end.youWin') : t('end.playerWins', { p: g.winner });
     }
   } else if (cpu && g.turn === 1) {
     headline.textContent = t('turn.computer');
     headline.classList.add('is-waiting');
     instruction.textContent = t('turn.thinking');
+  } else if (waiting) {
+    const sent = ui.friend.sent;
+    headline.textContent = t(sent ? 'turn.theirs' : 'turn.send');
+    headline.classList.toggle('is-waiting', sent);
+    instruction.textContent = t(sent ? 'turn.sent' : 'turn.sendText');
+    $('btn-send').classList.toggle('is-sent', sent);
   } else if (holding) {
     headline.textContent = t('turn.place');
     instruction.textContent = (L && lessonText(L, 'place')) || t(ui.hand >= 2 && !R.canPutBack(g, ui.hand) ? 'turn.placeLifted' : 'turn.placeAny');
   } else {
-    headline.textContent = lesson || cpu ? t('turn.you') : t('turn.player', { p: me });
+    headline.textContent = lesson || cpu || friend ? t('turn.you') : t('turn.player', { p: me });
     const passed = !lesson && g.passed ? t('passed.' + who(other), { p: other }) + ' ' : '';
     instruction.textContent = (L && lessonText(L, 'pick')) || (passed + t(myStash ? 'turn.pick' : 'turn.pickNoStash'));
   }
 
-  // the stash, or the chip in your hand, or the lesson's next button
+  // the stash, or the chip in your hand, or the lesson's next button, or the link to send
   $('row-next').hidden = !done;
-  $('row-pick').hidden = done || holding;
+  $('row-send').hidden = !waiting;
+  $('row-pick').hidden = done || holding || waiting;
   $('row-place').hidden = done || !holding;
   if (done) {
     const last = ui.lessonIndex === LESSONS.length - 1;
-    $('next-label').textContent = t(last ? 'lesson.toComputer' : 'lesson.next');
+    $('next-label').textContent = t(last ? (friendToPlay() ? 'lesson.toFriend' : 'lesson.toComputer') : 'lesson.next');
   } else if (holding) {
     const chip = R.top(g.stacks[ui.hand]);
     $('hand-tile').replaceChildren(chipStack({ player: chip.p, count: 1, size: tileChip, state: 'lifted', rot: chip.r, colors: COLORS }));
@@ -502,6 +692,7 @@ function startLesson(index) {
 
 function nextLesson() {
   if (ui.lessonIndex < LESSONS.length - 1) location.hash = '#learn/' + (ui.lessonIndex + 2);
+  else if (friendToPlay()) location.hash = '#friend/' + ui.friend.id;     // a friend's game brought you here
   else location.hash = ui.cpu || loadCpu() ? '#computer/play' : '#computer';
 }
 
@@ -509,6 +700,7 @@ function nextLesson() {
 
 function renderOver() {
   const cpu = ui.mode === 'cpu';
+  const friend = ui.mode === 'friend';
   const g = current();
   const w = g.winner;
   const l = 1 - w;
@@ -516,10 +708,23 @@ function renderOver() {
   if (cpu) {
     $('over-title').textContent = t(w === 0 ? 'over.youWin' : 'over.computerWins');
     $('over-sub').textContent = t(w === 0 ? 'over.youWinSub' : 'over.computerWinsSub', score);
+  } else if (friend) {
+    const won = w === ui.friend.me;
+    $('over-title').textContent = t(won ? 'over.youWin' : 'over.theyWin');
+    $('over-sub').textContent = t(won ? 'over.youWinFriendSub' : 'over.theyWinSub', score);
   } else {
     $('over-title').textContent = t('over.playerWins', { p: w });
     $('over-sub').textContent = t('over.playerWinsSub', { ...score, p: l });
   }
+  // against a friend: if the last move was yours and is not sent, your friend has not seen the end yet,
+  // so sending it comes first
+  const sendFirst = friend && g.last.by === ui.friend.me && !ui.friend.sent;
+  $('share-label').textContent = t(friend ? 'send.link' : 'over.share');
+  $('btn-share').classList.toggle('btn-primary', sendFirst);
+  $('btn-share').classList.toggle('btn-secondary', !sendFirst);
+  $('btn-share').style.order = sendFirst ? '-1' : '';
+  $('btn-rematch').classList.toggle('btn-primary', !sendFirst);
+  $('btn-rematch').classList.toggle('btn-secondary', sendFirst);
   $('over-tag').textContent = t('over.tag', { n: g.moves });
   $('over-chip').replaceChildren(chipStack({ player: String(w), count: 3, size: 64, rot: -14, colors: COLORS }));
 
@@ -556,6 +761,7 @@ function renderOver() {
 }
 
 async function share() {
+  if (ui.mode === 'friend') { sendLink(); return; }
   const cpu = ui.mode === 'cpu';
   const g = current();
   const w = g.winner;
@@ -578,6 +784,7 @@ async function share() {
 }
 
 function rematch() {
+  if (ui.mode === 'friend') { startFriend(); return; }     // a new game, and a new link
   window.clearTimeout(ui.timer);
   ui.hand = -1;
   ui.ending = false;
@@ -638,6 +845,10 @@ async function init() {
   });
   $('btn-computer-new').addEventListener('click', () => { location.hash = '#computer'; });
   document.querySelectorAll('.level').forEach((b) => b.addEventListener('click', () => startCpu(b.dataset.level)));
+  $('btn-friend').addEventListener('click', () => { location.hash = '#friend'; });
+  $('btn-friend-start').addEventListener('click', startFriend);
+  $('btn-send').addEventListener('click', sendLink);
+  $('btn-copy').addEventListener('click', () => copy(friendUrl()));
   $('btn-play').addEventListener('click', () => {
     if (ui.pass && ui.pass.winner !== null) ui.pass = null;     // a finished game: start a new one
     if (location.hash === '#play') route(); else location.hash = '#play';
@@ -647,10 +858,7 @@ async function init() {
     save();
     if (location.hash === '#play') route(); else location.hash = '#play';
   });
-  $('btn-stash').addEventListener('click', () => {
-    const g = current();
-    tap(ui.mode === 'pass' ? g.turn : 0);
-  });
+  $('btn-stash').addEventListener('click', () => tap(seat()));
   $('btn-tray').addEventListener('click', putBack);
   $('btn-putback').addEventListener('click', putBack);
   $('btn-next').addEventListener('click', nextLesson);
