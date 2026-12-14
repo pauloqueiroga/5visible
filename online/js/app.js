@@ -671,6 +671,9 @@ async function init() {
   ui.cpu = loadCpu();
   route();
   fitBoard();
+
+  // keeps a copy of the game so it opens with no connection (see sw.js)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* plays online only */ });
 }
 
 init();

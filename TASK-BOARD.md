@@ -4,7 +4,8 @@ A lightweight Kanban-style board, version-controlled alongside the code.
 
 This board covers the **website and the online game** (the `gh-pages` line): `index.html`, `privacy.html`,
 `terms.html` and everything under `online/` (`index.html`, `css/`, and the ES modules in `js/`: `app.js`,
-`rules.js`, `computer.js`, `board.js`, `chip.js`, `lessons.js`, `i18n.js` and `strings/`). Engine work and
+`rules.js`, `computer.js`, `board.js`, `chip.js`, `lessons.js`, `i18n.js` and `strings/`, plus the
+service worker `sw.js`, whose file list must follow any file the game adds or drops). Engine work and
 the online game's design guide (`docs/online/`) live on `main`, with its own `TASK-BOARD.md`. The two boards
 are independent and are not synced.
 
@@ -49,30 +50,6 @@ are independent and are not synced.
 ---
 
 ## To Do
-
-### Housekeeping
-
-- Delete the files the old canvas game left behind in `online/`. Nothing references them since the new
-  layout: `js/tikitala-stage.js`, `js/stage.web.min.js`, `tikitala-sprites.png`,
-  `tikitala-turn-step-sprites.png`, `board-start-mini.png`, `board-turn-step-icon.png`,
-  `board-disabled-drop.png` and `board-winner-1.png` (about 940 KB)
-
-### Offline
-
-- Add a service worker that caches the game's files (`online/index.html`, `css/`, `js/` and `js/strings/`,
-  `tikitala-dot-com.svg`, `icons/`, `images/`) so the installed app opens with no connection. The home screen
-  already promises "Offline. No connection needed." under *Play the computer*, which today only holds once
-  the page is open. Decide what to do with the Google Fonts request (cache it, or self-host the three fonts),
-  and keep `gtag` from blocking. If the service worker is not wanted, reword that promise instead
-
-### Page fundamentals
-
-- Fix heading hierarchy on `index.html`. It still uses `<h1>` five times as a style, not as structure (the tagline, "JOIN THE FUN TODAY!", "Overall Rules", "Movement Rules", "Thank you very much!")
-
-### SEO
-
-- Write real indexable rules text. The rules on `index.html` are still image cards: six of the ten alt texts are the placeholder `"initial setup"`, and there is no crawlable prose version of the rules. The "Try Online" card's image is still alt-texted `"Online Beta"`
-- Give `online/index.html` some text in the HTML itself. It now has a real `<h1>` and an intro line, but every word is filled in by JavaScript from the string tables, so the static page offers a crawler only the `<noscript>` note. Shipping the English text in the markup (and letting `translatePage()` overwrite it) would fix that
 
 ### AdSense readiness
 
